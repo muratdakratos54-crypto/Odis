@@ -1,5 +1,24 @@
 **Sprache / Language:** [Deutsch](#deutsch) · [English](#english) · [Türkçe](#moe-llm)
 
+## At a glance
+
+**ODIS: a small mixture-of-experts language model, built from scratch and tested honestly.**
+
+ODIS is a from-scratch mixture-of-experts (MoE) language model in PyTorch, trained on one consumer GPU (RTX 4070 Super, 12 GB). The experiments are preregistered and the negative results are published. The next goal is to run MoE models in less memory on consumer hardware and to prove it with measurements.
+
+| Model | Total params | Active params | Val loss (mean of 3 seeds) |
+| --- | --- | --- | --- |
+| Dense | 29.9M | 29.9M | 1.358 |
+| MoE | 79.2M | 30.0M | 1.323 |
+| MoE without balancing loss | 79.2M | 30.0M | 1.338 |
+
+- At equal tokens, the MoE beats the dense model by about 0.035 nat.
+- At equal wall-clock time, the dense model wins by 0.016 nat (my MoE ran about 1.38x slower).
+- Without a load-balancing loss, experts collapse: 49 of 112 were dead in the main run.
+- Not done yet: no RAM or tokens-per-second measurements, small scale (30M active parameters), weights not published.
+
+License: PolyForm Noncommercial 1.0.0 (source-available, not open source).
+
 ## Deutsch
 
 Kleines **Mixture-of-Experts (MoE) Sprachmodell**, von Grund auf in PyTorch geschrieben und auf einer einzelnen Consumer-GPU trainiert (RTX 4070 Super, 12 GB VRAM). Ziel: lernen und MoE-Ideen im Stil von Kimi K2 / DeepSeek-V3 im kleinen Maßstab testen. Status: experimentell (Forschung und Entwicklung).
