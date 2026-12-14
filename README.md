@@ -4,7 +4,7 @@
 
 **ODIS: a small mixture-of-experts language model, built from scratch and tested honestly.**
 
-ODIS is a from-scratch mixture-of-experts (MoE) language model in PyTorch, trained on one consumer GPU (RTX 4070 Super, 12 GB). The experiments are preregistered and the negative results are published. The next goal is to run MoE models in less memory on consumer hardware and to prove it with measurements.
+ODIS is a from-scratch mixture-of-experts (MoE) language model in PyTorch, trained on one consumer GPU (RTX 4070 Super, 12 GB). The experiments are preregistered and the negative results are published. The next goal is to run MoE models in less memory on consumer hardware and to prove it with measurements. The long-term goal is to turn ODIS into an engineering AI.
 
 | Model | Total params | Active params | Val loss (mean of 3 seeds) |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ ODIS is a from-scratch mixture-of-experts (MoE) language model in PyTorch, train
 - At equal tokens, the MoE beats the dense model by about 0.035 nat.
 - At equal wall-clock time, the dense model wins by 0.016 nat (my MoE ran about 1.38x slower).
 - Without a load-balancing loss, experts collapse: 49 of 112 were dead in the main run.
+- Negative result (FOTON v0.2): the router could not be trained in this design. Router entropy never went below 0.98 in any of the 9 screening runs, so the pre-registered decision campaign (20 runs) was not run. [Report](experiments/foton-v02/REPORT_07.md) (Turkish).
 - Not done yet: no RAM or tokens-per-second measurements, small scale (30M active parameters), weights not published.
 
 License: PolyForm Noncommercial 1.0.0 (source-available, not open source).
@@ -29,12 +30,13 @@ Kleines **Mixture-of-Experts (MoE) Sprachmodell**, von Grund auf in PyTorch gesc
 - Faire Vergleiche zwischen dichtem Modell und MoE (gleiche Tokens, gleiche FLOPs, gleiche Laufzeit, gleiche aktive Parameter), jeweils mit 3 Seeds
 - Router-Ablation: sechs Balancing-Bedingungen × 3 Seeds
 - Experiment FOTON v0.1 vor dem Code vorab registriert (Ziel und Entscheidungstabelle festgelegt, per Git-Tag eingefroren)
-- 196 automatisierte Tests
+- 988 automatisierte Tests
 
 **Wichtigste Ergebnisse** (ca. 98 Mio. Tokens, TinyStories)
 - Bei gleichem aktiven Rechenaufwand erreicht das MoE-Modell (79,2 Mio. Parameter gesamt, 30,0 Mio. aktiv) einen geringeren Validierungsverlust als das dichte Modell (29,9 Mio.): 1,317 gegenüber 1,354 in der ersten Messung. Mit 3 Seeds bestätigt (Mittelwert 1,323 gegenüber 1,358).
 - Ohne Load-Balancing-Loss fallen Experten aus (Expert Collapse): in der ersten Messung 49 von 112, im Mittel über 3 Seeds 51 von 112. Der Verlust steigt deutlich.
 - Bei gleicher Laufzeit (Wall-Clock) ist das dichte Modell um 0,016 besser, da die MoE-Implementierung auf dieser GPU langsamer ist. Dieses Ergebnis ist ebenfalls dokumentiert.
+- Negatives Ergebnis (FOTON v0.2): Der Router ließ sich in diesem Design nicht trainieren. Die Router-Entropie fiel in keinem der 9 Screening-Läufe unter 0,98; die vorab registrierte Entscheidungskampagne (20 Läufe) wurde daher nicht durchgeführt. [Bericht](experiments/foton-v02/REPORT_07.md) (Türkisch).
 
 Details, Tabellen und die Grenzen der Messungen stehen im türkischen Hauptteil unten. Modellgewichte sind nicht im Repository enthalten.
 
@@ -48,12 +50,13 @@ A small **Mixture-of-Experts (MoE) language model** written from scratch in PyTo
 - Fair dense-vs-MoE comparisons (same tokens, same FLOPs, same wall-clock, same active parameters), 3 seeds each
 - Router ablation: six balancing conditions × 3 seeds
 - FOTON v0.1 experiment pre-registered before the code (goal and decision table fixed, frozen with a git tag)
-- 196 automated tests
+- 988 automated tests
 
 **Key results** (about 98M tokens, TinyStories)
 - At equal active compute, the MoE model (79.2M total / 30.0M active parameters) reaches a lower validation loss than the dense model (29.9M): 1.317 vs 1.354 in the first run. Confirmed with 3 seeds (mean 1.323 vs 1.358).
 - Without the load-balancing loss, experts die (expert collapse): 49 of 112 in the first run, 51 of 112 on average over 3 seeds. The loss rises noticeably.
 - At equal wall-clock time the dense model is better by 0.016, because the MoE implementation is slower on this GPU. This result is documented as well.
+- Negative result (FOTON v0.2): the router could not be trained in this design. Router entropy never went below 0.98 in any of the 9 screening runs, so the pre-registered decision campaign (20 runs) was not run. [Report](experiments/foton-v02/REPORT_07.md) (Turkish).
 
 Details, tables and the limits of the measurements are in the Turkish main section below. Model weights are not included in the repository.
 
@@ -63,6 +66,9 @@ Details, tables and the limits of the measurements are in the Turkish main secti
 Sıfırdan, PyTorch ile yazılmış küçük bir **Mixture-of-Experts (MoE)** dil modeli.
 Amaç: öğrenmek ve tek bir tüketici GPU'sunda (RTX 4070 Super, 12 GB VRAM) eğitilebilecek
 ölçekte, Kimi K2 / DeepSeek-V3 tarzı MoE fikirlerini denemek.
+
+**Olumsuz sonuç (FOTON v0.2):** router bu tasarımda eğitilemedi. Router entropisi 9 tarama koşusunun hiçbirinde 0.98'in altına
+inmedi; bu yüzden ön-kayıtlı karar kampanyası (20 koşu) koşulmadı. Rapor: [REPORT_07.md](experiments/foton-v02/REPORT_07.md).
 
 ## Yol haritası
 
@@ -76,10 +82,16 @@ Amaç: öğrenmek ve tek bir tüketici GPU'sunda (RTX 4070 Super, 12 GB VRAM) e�
 4. ✅ **Router dengeleme ablasyonu** — router davranışı bir regularizer artefaktı mı? Altı dengeleme
    koşulu (aux katsayısı 0 / 0.001 / 0.01 / 0.1 / 1.0 ve aux-loss'suz seçim bias'ı) × 3 seed, denge ile
    uzmanlaşmayı ayıran ölçütler, "sahte denge" ve "sözlükleşme" testleri
-5. ⏳ **FOTON v0.1** — sequence düzeyinde top-1 routing ile üç modül. Deney ön-kaydı **koddan önce**
-   sabitlendi ve `foton-v01-prereg` tag'iyle donduruldu: [`PREREGISTRATION.md`](PREREGISTRATION.md).
-   Birincil ölçüt önceden belirlenmiş val loss hedefine (L\* = 1.3592) ulaşmak için gereken aktif FLOP;
-   karar tablosu, seed politikası, test aileleri ve güç kalibrasyonu orada
+5. ⏹ **FOTON v0.1** — sequence düzeyinde top-1 routing ile üç modül. Ön-kayıt koddan önce sabitlendi
+   (`foton-v01-prereg` tag'i, [PREREGISTRATION.md](PREREGISTRATION.md)). Karar koşuları yapılmadı: tek alanlı korpusta
+   (TinyStories) router'ın yönlendireceği bir şey olmadığı için yeni bir deney olan v0.2'ye geçildi
+   ([PREREGISTRATION_V02.md](PREREGISTRATION_V02.md)). Sonuç yok.
+6. ❌ **FOTON v0.2** — olumsuz sonuç: router bu tasarımda eğitilemedi, karar kampanyası koşulmadı
+   ([REPORT_07.md](experiments/foton-v02/REPORT_07.md)).
+7. ⏸ **FOTON v0.3, adım 1** — yarıda. 12 koşunun 8'i koştu; seed 102 ön koşul kapısı aşıldığı için kampanya
+   durdu (`gate_s102_exceeded`, 2026-09-21). Seed 103 koşulmadı, analiz yapılmadı, δ hesaplanmadı: sonuç yok
+   (ayrıntı: [ENVANTER.md](ENVANTER.md), bölüm 7.4).
+8. 🎯 **Uzun vadeli hedef** — ODIS'i mühendislik yapay zekâsına dönüştürmek (henüz başlanmadı).
 
 ## Klasör yapısı
 
@@ -111,7 +123,7 @@ scripts/
   compare_router.py         dengeleme koşullarını karşılaştır (tablo + eşleştirilmiş farklar + grafik)
   power_analysis.py         ön-kaydın güç kalibrasyonu (yalnızca baseline gürültüsünden)
 tests/           CPU'da çalışan doğruluk testleri (nedensellik, RoPE, init, overfit, MoE dispatch, LR schedule,
-                 FLOP, router, ölçüt null'ları, karar istatistiği ve karar tablosu) — 196 test
+                 FLOP, router, ölçüt null'ları, karar istatistiği ve karar tablosu) — 988 test
 docs/            README'deki grafikler + flops.md (FLOP türetimi) + router_metrics.md (router ölçütleri)
 experiments/     donmuş deney kayıtları: config, metrics.jsonl, train.log, ortam, checksum'lar
 PREREGISTRATION.md  FOTON v0.1 ön-kaydı: hedef, karar tablosu, test aileleri, kalibrasyon (dondurulmuş)
@@ -137,7 +149,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python scripts\download_tinystories.py
 .\.venv\Scripts\python scripts\prepare_data.py
 
-# 2) Testler (CPU, birkaç saniye)
+# 2) Testler (CPU, birkaç dakika)
 .\.venv\Scripts\python -m pytest -q tests
 
 # 3) Eğitim
@@ -176,14 +188,14 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python scripts\compare_router.py --analyze --analysis checkpoints\router_analiz `
     --out checkpoints\v3.json --plot docs\v3_yeni.png
 
-# 6) Yedek: her kilometre taşından (commit + tag) sonra tüm git geçmişini D:'ye al.
+# 6) Yedek: her kilometre taşından (commit + tag) sonra tüm git geçmişini ayrı bir diske al.
 #    Önce doğrular (ref'ler + temiz klon + fsck), sonra değiştirir; önceki kilometre taşı .prev'de kalır.
 #    Eski bir yedek, geçmişinin tamamı yenisinde yoksa (tag silinmiş, reset/rebase/amend) ya da bozuksa silinmez:
 #    tarihli bir kopya olarak kenara alınır ve betik uyarır.
 #    data/ ve checkpoints/ git'te olmadığı için bundle'a girmez.
 .\.venv\Scripts\python scripts\backup_bundle.py
-git clone "D:\foton gama v1 yedek\moe-llm.bundle" moe-llm          # geri yükleme (diğer branch'ler origin/<ad> olarak gelir)
-git clone --mirror "D:\foton gama v1 yedek\moe-llm.bundle" moe-llm.git   # tüm ref'ler aynen (stash dahil)
+git clone "<yedek-klasoru>\moe-llm.bundle" moe-llm          # geri yükleme (diğer branch'ler origin/<ad> olarak gelir)
+git clone --mirror "<yedek-klasoru>\moe-llm.bundle" moe-llm.git   # tüm ref'ler aynen (stash dahil)
 ```
 
 MoE koşularında konsol logu her log aralığında denge özetini, her eval'de de katman başına
